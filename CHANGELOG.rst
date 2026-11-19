@@ -1,6 +1,8 @@
 Changelog for Fancy Tasklists
 =============================
 
+- :feature:`-` support multi-codepoint emoji as indicators, such as ❤️ (with a
+  variation selector) and 🚶‍♀️ (joined with zero-width joiners)
 - :support:`-` add basic tests
 - :release:`1.3.0 <2026-01-13>`
 - :feature:`5` add additional indicators: 💼 (breifcase/professional), 🛒

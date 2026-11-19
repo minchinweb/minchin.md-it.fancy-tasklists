@@ -48,11 +48,24 @@ __url__ = "https://github.com/MinchinWeb/minchin.md-it.fancy-tasklists"
 # (spec version 0.29-gfm (2019-04-06))
 _GFM_WHITESPACE_RE = r"[ \t\n\v\f\r]"
 
-# Characters that can be valid "filler"
-# does not include the space
-# following don't work, as we'd need UTF-16: 📽️🚶‍♀️🚶‍♂️🏊‍♀️🏊‍♂️✈️
-# _VALID_FILLER = r'a-zA-Z0-9/\-><?!*"@\+&~🚿🦷⛪📕🏠📺🎥🎬📽🎞🎦🎲📽️🚶‍♀️🚶‍♂️🏊‍♀️🏊‍♂️💼💤✈️🛒🧺💈'
-_VALID_FILLER = r'a-zA-Z0-9/\-><?!*"@\+&~🚿🦷⛪📕🏠📺🎥🎬📽🎞🎦🎲💼🛒📽️🚶‍♀️🚶‍♂️🏊‍♀️🏊‍♂️'
+_VALID_FILLER_CHARS = (
+    r'a-zA-Z0-9/\-><?!*"@\+&~'
+    "🚿🦷⛪📕🏠📺🎥🎬📽🎞🎦🎲💼🛒"
+    "❤🚶🏊"  # ❤ and bases for ZWJ sequences such as 🚶‍♀️ and 🏊‍♂️
+    "♀♂"  # female and male signs, used in those sequences
+)
+
+# A filler is one of the characters above, optionally followed by a variation
+# selector (U+FE0F, which requests emoji presentation, as in ❤️ or 📽️), and
+# may be joined by zero-width joiners (U+200D) to further characters, as in
+# 🚶‍♀️.
+_FILLER_RE = (
+    rf"[{_VALID_FILLER_CHARS}]\uFE0F?"
+    rf"(?:\u200D[{_VALID_FILLER_CHARS}]\uFE0F?)*"
+)
+
+# The bracketed marker at the start of a task, e.g. "[x]", "[ ]" or "[❤️]"
+_MARKER_RE = rf"\[(?: |{_FILLER_RE})\]"
 
 
 def fancy_tasklists_plugin(
@@ -113,9 +126,11 @@ def fancy_tasklists_plugin(
 
     def todoify(token: Token) -> None:
         assert token.children is not None
+        # strip the marker (e.g. "[x]", or "[❤️]" which is 4 code points)
+        marker_length = len(re.match(_MARKER_RE, token.content).group(0))
         token.children.insert(0, make_checkbox(token))
-        token.children[1].content = token.children[1].content[3:]
-        token.content = token.content[3:]
+        token.children[1].content = token.children[1].content[marker_length:]
+        token.content = token.content[marker_length:]
 
         if use_label_wrapper:
             if use_label_after:
@@ -140,8 +155,11 @@ def fancy_tasklists_plugin(
                 f'{disabled_attr} type="checkbox" data-task=" " />'
                 '<span data-task=" "></span>'
             )
-        elif match := re.match(rf"\[([{_VALID_FILLER}])\] ", token.content):
-            task = html_escape(match.group(1))
+        elif (match := re.match(_MARKER_RE, token.content)) and (
+            match.group(0) != "[ ]"
+        ):
+            # drop the surrounding brackets to get the marker itself
+            task = html_escape(match.group(0)[1:-1])
             checkbox.content = (
                 '<input class="task-list-item-checkbox" checked="checked" '
                 f'{disabled_attr} type="checkbox" data-task="{task}" />'
@@ -179,6 +197,5 @@ def fancy_tasklists_plugin(
     def starts_with_todo_markdown(token: Token) -> bool:
         # leading whitespace in a list item is already trimmed off by markdown-it
         return (
-            re.match(rf"\[[ {_VALID_FILLER}]]{_GFM_WHITESPACE_RE}+", token.content)
-            is not None
+            re.match(rf"{_MARKER_RE}{_GFM_WHITESPACE_RE}+", token.content) is not None
         )
