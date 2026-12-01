@@ -1,6 +1,7 @@
 Changelog for Fancy Tasklists
 =============================
 
+- :release:`1.5.0 <2026-11-30>`
 - :feature:`-` add support for more indicators: 💤 (sleeping), 🛩✈✈️ (planes),
   🧺 (laundry basket), and 💈 (barber pole)
 - :release:`1.4.0 <2026-11-30>`
