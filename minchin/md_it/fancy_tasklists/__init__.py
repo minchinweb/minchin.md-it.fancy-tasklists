@@ -50,7 +50,7 @@ _GFM_WHITESPACE_RE = r"[ \t\n\v\f\r]"
 
 _VALID_FILLER_CHARS = (
     r'a-zA-Z0-9/\-><?!*"@\+&~'
-    "🚿🦷⛪📕🏠📺🎥🎬📽🎞🎦🎲💼🛒"
+    "🚿🦷⛪📕🏠📺🎥🎬📽🎞🎦🎲💼🛒💤🛩✈✈️🧺💈"
     "❤🚶🏊"  # ❤ and bases for ZWJ sequences such as 🚶‍♀️ and 🏊‍♂️
     "♀♂"  # female and male signs, used in those sequences
 )

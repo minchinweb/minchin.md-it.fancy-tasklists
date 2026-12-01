@@ -1,8 +1,10 @@
 Changelog for Fancy Tasklists
 =============================
 
+- :feature:`-` add support for more indicators: 💤 (sleeping), 🛩✈✈️ (planes),
+  🧺 (laundry basket), and 💈 (barber pole)
 - :release:`1.4.0 <2026-11-30>`
-- :feature:`-` support multi-codepoint emoji as indicators, such as ❤️ (with a
+- :feature:`4` support multi-codepoint emoji as indicators, such as ❤️ (with a
   variation selector) and 🚶‍♀️ (joined with zero-width joiners)
 - :support:`-` add basic tests
 - :release:`1.3.0 <2026-01-13>`
