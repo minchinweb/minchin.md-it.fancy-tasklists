@@ -3,11 +3,11 @@ releaser:
     pypi_name: minchin.md_it.fancy_tasklists
     here: .
     docs: none
-    test: none
+    test: tests
     source: minchin
     changelog: CHANGELOG.rst
     version: minchin/md_it/fancy_tasklists/__init__.py
-    test_command: none
+    test_command: pytest
     version_bump: none
     extra_packages:
         test:
